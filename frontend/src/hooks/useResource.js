@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useReducer } from "react";
+import { useCallback, useEffect, useReducer, useRef } from "react";
 import { apiRequest } from "../constants/api";
 import { RESOURCES } from "../constants/adminResources";
+
+const CACHE_TTL = 60_000;
+const resourceCache = new Map();
 
 const initialState = { items: [], loading: true, busy: false, error: "" };
 
@@ -28,49 +31,75 @@ function reducer(state, action) {
 }
 
 export function useResource(resourceKey) {
-    const endpoint = RESOURCES[resourceKey]?.endpoint;
-    const [state, dispatch] = useReducer(reducer, initialState);
-  
-    const load = useCallback(async () => {
+  const endpoint = RESOURCES[resourceKey]?.endpoint;
+  const [state, dispatch] = useReducer(reducer, initialState);
+  const abortRef = useRef(null);
+
+  const load = useCallback(
+    async ({ force = false } = {}) => {
       if (!endpoint) return;
+
+      const cached = resourceCache.get(endpoint);
+      const cacheIsFresh =
+        cached && Date.now() - cached.timestamp < CACHE_TTL;
+
+      if (!force && cacheIsFresh) {
+        dispatch({ type: "load/success", payload: cached.items });
+        return;
+      }
+
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
       dispatch({ type: "load/start" });
       try {
-        const response = await apiRequest(endpoint);
-        dispatch({ type: "load/success", payload: response.data ?? [] });
-      } catch (error) {
-        dispatch({ type: "request/error", payload: error.message });
-      }
-    }, [endpoint]);
-  
-    useEffect(() => {
-      load();
-    }, [load]);
-  
-    async function saveRecord(id, values) {
-      dispatch({ type: "request/start" });
-      try {
-        await apiRequest(id ? `${endpoint}/${id}` : endpoint, {
-          method: id ? "PATCH" : "POST",
-          body: JSON.stringify(values),
+        const response = await apiRequest(endpoint, {
+          signal: controller.signal,
         });
-        dispatch({ type: "save/success" });
-        await load();
-        return true;
+        const items = response.data ?? [];
+        resourceCache.set(endpoint, { items, timestamp: Date.now() });
+        dispatch({ type: "load/success", payload: items });
       } catch (error) {
-        dispatch({ type: "request/error", payload: error.message });
-        return false;
-      }
-    }
-  
-    async function deleteRecord(id) {
-      dispatch({ type: "request/start" });
-      try {
-        await apiRequest(`${endpoint}/${id}`, { method: "DELETE" });
-        dispatch({ type: "delete/success", payload: id });
-      } catch (error) {
+        if (error.name === "AbortError") return;
         dispatch({ type: "request/error", payload: error.message });
       }
+    },
+    [endpoint]
+  );
+
+  useEffect(() => {
+    load();
+    return () => abortRef.current?.abort();
+  }, [load]);
+
+  async function saveRecord(id, values) {
+    dispatch({ type: "request/start" });
+    try {
+      await apiRequest(id ? `${endpoint}/${id}` : endpoint, {
+        method: id ? "PATCH" : "POST",
+        body: JSON.stringify(values),
+      });
+      resourceCache.delete(endpoint);
+      dispatch({ type: "save/success" });
+      await load({ force: true });
+      return true;
+    } catch (error) {
+      dispatch({ type: "request/error", payload: error.message });
+      return false;
     }
-  
-    return { ...state, load, saveRecord, deleteRecord };
   }
+
+  async function deleteRecord(id) {
+    dispatch({ type: "request/start" });
+    try {
+      await apiRequest(`${endpoint}/${id}`, { method: "DELETE" });
+      resourceCache.delete(endpoint);
+      dispatch({ type: "delete/success", payload: id });
+    } catch (error) {
+      dispatch({ type: "request/error", payload: error.message });
+    }
+  }
+
+  return { ...state, load, saveRecord, deleteRecord };
+}

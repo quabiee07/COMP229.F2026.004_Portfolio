@@ -108,6 +108,8 @@ function Home() {
             alt="Portrait of Kingsley Ihekwaba"
             width="800"
             height="1000"
+            fetchPriority="high"
+            decoding="async"
           />
         </div>
       </section>
@@ -185,6 +187,8 @@ function Home() {
                       alt=""
                       width="800"
                       height="560"
+                      loading="lazy"
+                      decoding="async"
                     />
                     <div className="work-card-action" aria-hidden="true">
                       <span>↗</span>

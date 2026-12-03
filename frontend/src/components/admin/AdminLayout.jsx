@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { ADMIN_SECTION_ORDER, RESOURCES } from "../../constants/adminResources";
 import { useAuth } from "../../context/authContextValue";
-import ThemeToggle from "../ThemeToggle";
+import RouteFallback from "../RouteFallback";
 
 function AdminLayout() {
   const location = useLocation();
@@ -88,7 +89,9 @@ function AdminLayout() {
         </div>
 
         <main className="admin-main">
-          <Outlet />
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

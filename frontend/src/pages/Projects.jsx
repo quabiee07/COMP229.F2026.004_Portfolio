@@ -24,6 +24,8 @@ function ProjectVisual({ project, index }) {
         src={project.image || fallbackImage}
         alt={`${project.title} interface preview`}
         loading={index === 0 ? "eager" : "lazy"}
+        fetchPriority={index === 0 ? "high" : "auto"}
+        decoding="async"
         width="1200"
         height="900"
       />

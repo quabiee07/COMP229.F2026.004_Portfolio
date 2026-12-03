@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -5,19 +6,20 @@ import ScrollToTop from "./components/ScrollToTop";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import Home from "./pages/Home";
-import About from "./pages/About";
 import Projects from "./pages/Projects";
-import Services from "./pages/Services";
-import References from "./pages/References";
-import Contact from "./pages/Contact";
-import SignIn from "./pages/SignIn";
-import SignUp from "./pages/SignUp";
-import NotFound from "./pages/NotFound";
-import AdminLayout from "./components/admin/AdminLayout";
-import AdminDashboard from "./pages/AdminDashboard";
-import ResourceManager from "./pages/admin/ResourceManager";
 
 import "./css/styles.css";
+
+const About = lazy(() => import("./pages/About"));
+const Services = lazy(() => import("./pages/Services"));
+const References = lazy(() => import("./pages/References"));
+const Contact = lazy(() => import("./pages/Contact"));
+const SignIn = lazy(() => import("./pages/SignIn"));
+const SignUp = lazy(() => import("./pages/SignUp"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const AdminLayout = lazy(() => import("./components/admin/AdminLayout"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const ResourceManager = lazy(() => import("./pages/admin/ResourceManager"));
 
 /**
  * App router — each portfolio page is a JSX route under the shared Layout.

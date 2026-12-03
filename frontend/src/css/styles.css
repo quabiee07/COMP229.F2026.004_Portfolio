@@ -3,6 +3,14 @@
   Mature, spacious, high-contrast; soft geometry and restrained motion.
 */
 
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../assets/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+}
+
 :root {
   --color-bg: #fafafa;
   --color-bg-elevated: #ffffff;
@@ -2939,4 +2947,43 @@ textarea.admin-input {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
+}
+
+/* Route-level loading fallback for lazily imported pages */
+.route-fallback {
+  display: flex;
+  min-height: 50vh;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+.route-fallback-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  animation: route-fallback-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes route-fallback-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-fallback-dot {
+    animation: none;
+    opacity: 1;
+  }
 }
