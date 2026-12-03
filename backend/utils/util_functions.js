@@ -3,6 +3,7 @@ function formatObject(doc){
     const object = doc.toObject();
     object.id = object._id;
     delete object._id;
+    delete object.password;
     return object;
 }
 

@@ -1,37 +1,13 @@
 import { Link } from "react-router-dom";
 import { useResource } from "../hooks/useResource";
 
-
 /**
- * Testimonials — each entry includes name, company, position, and quote
- * as required for the References page.
+ * Testimonials — read from the backend. Each entry includes name, company,
+ * position, and quote as required for the References page.
  */
-const REFERENCES = [
-  {
-    name: "Amara Okonkwo",
-    company: "Northline Payments",
-    position: "Product Manager",
-    testimonial:
-      "Kingsley delivered our wallet app with calm focus. He clarified trade-offs early, kept releases predictable, and left the codebase in a state the team could own confidently.",
-  },
-  {
-    name: "Daniel Reyes",
-    company: "Pulse Health",
-    position: "Engineering Manager",
-    testimonial:
-      "He treated performance and crash hygiene as product features. Our iOS client became more stable after his sync redesign, and stakeholders always knew where things stood.",
-  },
-  {
-    name: "Priya Nair",
-    company: "FieldGrid Systems",
-    position: "CTO",
-    testimonial:
-      "Working offline in the field is unforgiving. Kingsley’s Android companion handled poor connectivity without drama, and support tickets dropped after launch.",
-  },
-];
-
 function References() {
   const { items: references, loading, error } = useResource("references");
+
   return (
     <main>
       <header className="page-hero">
@@ -57,19 +33,38 @@ function References() {
             </Link>
           </div>
 
-          <div className="reference-grid">
-            {references.map((reference) => (
-              <article className="reference-card" key={reference.id}>
-                <p className="reference-quote">“{reference.testimonial}”</p>
-                <div className="reference-meta">
-                  <p className="reference-name">{reference.name}</p>
-                  <p className="reference-role">
-                    {reference.position}, {reference.company}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
+          {loading ? (
+            <p className="projects-notice" role="status">
+              Loading references…
+            </p>
+          ) : error || references.length === 0 ? (
+            <div className="projects-notice" role={error ? "alert" : undefined}>
+              <span className="projects-notice-mark" aria-hidden="true">
+                {error ? "!" : "+"}
+              </span>
+              <h3>
+                {error ? "References are unavailable" : "No references yet"}
+              </h3>
+              <p>
+                {error ||
+                  "Add a reference in the admin dashboard and it will appear here."}
+              </p>
+            </div>
+          ) : (
+            <div className="reference-grid">
+              {references.map((reference) => (
+                <article className="reference-card" key={reference.id}>
+                  <p className="reference-quote">“{reference.testimonial}”</p>
+                  <div className="reference-meta">
+                    <p className="reference-name">{reference.name}</p>
+                    <p className="reference-role">
+                      {reference.position}, {reference.company}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="cta-band" aria-labelledby="references-cta-heading">

@@ -1,8 +1,12 @@
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { ADMIN_SECTION_ORDER, RESOURCES } from "../../constants/adminResources";
+import { useAuth } from "../../context/authContextValue";
+import ThemeToggle from "../ThemeToggle";
 
 function AdminLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   const resourceKey = location.pathname.split("/").filter(Boolean)[1];
   const sectionLabel =
     resourceKey && RESOURCES[resourceKey] ? RESOURCES[resourceKey].label : "Overview";
@@ -52,8 +56,18 @@ function AdminLayout() {
         <div className="admin-sidebar-foot">
           <span className="admin-status-line">
             <span className="admin-status-dot" />
-            API connected
+            Signed in{user?.firstname ? ` as ${user.firstname}` : ""}
           </span>
+          <button
+            className="admin-view-site admin-signout"
+            type="button"
+            onClick={() => {
+              signOut();
+              navigate("/");
+            }}
+          >
+            Sign out
+          </button>
           <Link className="admin-view-site" to="/">
             View portfolio ↗
           </Link>
@@ -67,7 +81,10 @@ function AdminLayout() {
             <span aria-hidden="true">/</span>
             <span>{sectionLabel}</span>
           </div>
-          <span className="admin-topbar-tag">Portfolio CMS</span>
+          <div className="admin-topbar-actions">
+            <ThemeToggle />
+            <span className="admin-topbar-tag">Portfolio CMS</span>
+          </div>
         </div>
 
         <main className="admin-main">

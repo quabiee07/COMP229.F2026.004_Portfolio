@@ -8,27 +8,15 @@ import {
   clearContactSubmission,
   readContactSubmission,
 } from "../constants/contactStorage";
+import { useResource } from "../hooks/useResource";
 
-const FEATURED_WORKS = [
-  {
-    title: "Stela AI",
-    category: "Flutter",
-    meta: "Mobile",
-    image: projectThumbA,
-  },
-  {
-    title: "Ride Hailing Agent",
-    category: "Swift",
-    meta: "iOS",
-    image: projectThumbB,
-  },
-  {
-    title: "My Cross River",
-    category: "Kotlin",
-    meta: "Android",
-    image: projectThumbC,
-  },
-];
+const FALLBACK_THUMBS = [projectThumbA, projectThumbB, projectThumbC];
+
+function getYear(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : String(date.getFullYear());
+}
 
 /**
  * Home page — welcome hero, mission, featured work preview.
@@ -36,7 +24,10 @@ const FEATURED_WORKS = [
  */
 function Home() {
   const location = useLocation();
+  const { items: projects, loading: projectsLoading, error: projectsError } =
+    useResource("projects");
   const [dismissedLocationKey, setDismissedLocationKey] = useState(null);
+  const featuredWorks = projects.slice(0, 3);
 
   const shouldShowSubmissionBanner =
     Boolean(location.state?.contactSubmitted) &&
@@ -167,23 +158,47 @@ function Home() {
             </Link>
           </div>
 
-          <div className="card-grid">
-            {FEATURED_WORKS.map((work) => (
-              <Link className="work-card" to="/projects" key={work.title}>
-                <div className="work-card-media">
-                  <img src={work.image} alt="" width="800" height="560" />
-                  <div className="work-card-action" aria-hidden="true">
-                    <span>↗</span>
+          {projectsLoading ? (
+            <p className="projects-notice" role="status">
+              Loading latest works…
+            </p>
+          ) : projectsError || featuredWorks.length === 0 ? (
+            <div className="projects-notice" role={projectsError ? "alert" : undefined}>
+              <span className="projects-notice-mark" aria-hidden="true">
+                {projectsError ? "!" : "+"}
+              </span>
+              <h3>
+                {projectsError ? "Projects are unavailable" : "No projects yet"}
+              </h3>
+              <p>
+                {projectsError ||
+                  "Add a project in the admin dashboard and it will appear here."}
+              </p>
+            </div>
+          ) : (
+            <div className="card-grid">
+              {featuredWorks.map((work, index) => (
+                <Link className="work-card" to="/projects" key={work.id}>
+                  <div className="work-card-media">
+                    <img
+                      src={work.image || FALLBACK_THUMBS[index % FALLBACK_THUMBS.length]}
+                      alt=""
+                      width="800"
+                      height="560"
+                    />
+                    <div className="work-card-action" aria-hidden="true">
+                      <span>↗</span>
+                    </div>
                   </div>
-                </div>
-                <h3 className="work-card-title">{work.title}</h3>
-                <p className="work-card-meta">
-                  <span className="tag tag-dark">{work.category}</span>{" "}
-                  {work.meta}
-                </p>
-              </Link>
-            ))}
-          </div>
+                  <h3 className="work-card-title">{work.title}</h3>
+                  <p className="work-card-meta">
+                    <span className="tag tag-dark">Project</span>{" "}
+                    {getYear(work.completion) || "Case study"}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="cta-band" aria-labelledby="cta-heading">

@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import logoMark from "../assets/images/logo.svg";
+import { useAuth } from "../context/authContextValue";
+import ThemeToggle from "./ThemeToggle";
 
-/** Primary site links used by the header navigation. */
+/** Public site links used by the header navigation. */
 const NAV_ITEMS = [
   { to: "/", label: "Home", end: true },
   { to: "/about", label: "About Me" },
@@ -10,16 +12,17 @@ const NAV_ITEMS = [
   { to: "/services", label: "Services" },
   { to: "/references", label: "References" },
   { to: "/contact", label: "Contact" },
-  { to: "/admin", label: "Admin Dashboard" },
 ];
 
 /**
  * I used a Sticky site header with logo, page links, and contact CTA.
  * Menu open state is tied to the current path so route changes close it
- * without an effect.
+ * without an effect. Admin links only appear once signed in.
  */
 function Header() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isAuthenticated, signOut } = useAuth();
   const [menuOpenOnPath, setMenuOpenOnPath] = useState(null);
   const isMenuOpen = menuOpenOnPath === location.pathname;
 
@@ -31,6 +34,12 @@ function Header() {
 
   function handleCloseMenu() {
     setMenuOpenOnPath(null);
+  }
+
+  function handleSignOut() {
+    signOut();
+    handleCloseMenu();
+    navigate("/");
   }
 
   return (
@@ -46,7 +55,9 @@ function Header() {
           />
           <span className="brand-meta">
             <span className="brand-wordmark">Kingsley Ihekwaba</span>
-            <span className="brand-status">Available for work</span>
+            <span className="brand-status">
+              {isAuthenticated ? "Signed in" : "Available for work"}
+            </span>
           </span>
         </Link>
 
@@ -78,6 +89,62 @@ function Header() {
               </NavLink>
             </li>
           ))}
+
+          {isAuthenticated ? (
+            <li>
+              <NavLink
+                className={({ isActive }) =>
+                  isActive ? "nav-link is-active" : "nav-link"
+                }
+                to="/admin"
+                onClick={handleCloseMenu}
+              >
+                Admin Dashboard
+              </NavLink>
+            </li>
+          ) : null}
+
+          <li>
+            {isAuthenticated ? (
+              <button
+                className="nav-icon-button"
+                type="button"
+                onClick={handleSignOut}
+                aria-label="Sign out"
+                title="Sign out"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+              </button>
+            ) : (
+              <NavLink
+                className={({ isActive }) =>
+                  isActive ? "nav-link is-active" : "nav-link"
+                }
+                to="/signin"
+                onClick={handleCloseMenu}
+              >
+                Sign in
+              </NavLink>
+            )}
+          </li>
+
+          <li>
+            <ThemeToggle />
+          </li>
         </ul>
 
         <Link className="nav-cta" to="/contact" onClick={handleCloseMenu}>

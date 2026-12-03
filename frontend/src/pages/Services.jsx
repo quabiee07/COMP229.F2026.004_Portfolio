@@ -7,44 +7,13 @@ import { useResource } from "../hooks/useResource";
 
 const SERVICE_ICONS = [serviceIos, serviceAndroid, serviceCross, servicePerformance];
 
-
 /**
- * Services offered as a mobile engineer — title + description (+ image)
- * for a clearer, more appealing presentation.
+ * Services offered as a mobile engineer — reading title + description from
+ * the backend and pairing each entry with a decorative icon from the assets.
  */
-const SERVICES = [
-  {
-    title: "iOS app development",
-    description:
-      "Native Swift and SwiftUI apps with solid architecture, App Store-ready releases, and attention to accessibility and performance.",
-    image: serviceIos,
-    imageAlt: "Illustration of an iOS device frame",
-  },
-  {
-    title: "Android app development",
-    description:
-      "Kotlin apps built for real devices and network conditions — from polished UI to background work, notifications, and Play Store delivery.",
-    image: serviceAndroid,
-    imageAlt: "Illustration of an Android device frame",
-  },
-  {
-    title: "Cross-platform mobile",
-    description:
-      "React Native and Flutter when one codebase should serve iOS and Android without sacrificing maintainability or release quality.",
-    image: serviceCross,
-    imageAlt: "Illustration representing cross-platform mobile delivery",
-  },
-  {
-    title: "Architecture & performance",
-    description:
-      "Audits and refactors for crash rates, startup time, battery use, and codebase structure so products stay healthy after launch.",
-    image: servicePerformance,
-    imageAlt: "Illustration of a performance trend line",
-  },
-];
-
 function Services() {
   const { items: services, loading, error } = useResource("services");
+
   return (
     <main>
       <header className="page-hero">
@@ -70,22 +39,41 @@ function Services() {
             </Link>
           </div>
 
-          <div className="service-grid">
-            {services.map((service, index) => (
-              <article className="service-card" key={service.id}>
-                <div className="service-card-media">
-                  <img
-                    src={SERVICE_ICONS[index % SERVICE_ICONS.length]}
-                    alt=""
-                    width="800"
-                    height="560"
-                  />
-                </div>
-                <h3 className="service-card-title">{service.title}</h3>
-                <p className="service-card-description">{service.description}</p>
-              </article>
-            ))}
-          </div>
+          {loading ? (
+            <p className="projects-notice" role="status">
+              Loading services…
+            </p>
+          ) : error || services.length === 0 ? (
+            <div className="projects-notice" role={error ? "alert" : undefined}>
+              <span className="projects-notice-mark" aria-hidden="true">
+                {error ? "!" : "+"}
+              </span>
+              <h3>
+                {error ? "Services are unavailable" : "No services listed yet"}
+              </h3>
+              <p>
+                {error ||
+                  "Add a service in the admin dashboard and it will appear here."}
+              </p>
+            </div>
+          ) : (
+            <div className="service-grid">
+              {services.map((service, index) => (
+                <article className="service-card" key={service.id}>
+                  <div className="service-card-media">
+                    <img
+                      src={SERVICE_ICONS[index % SERVICE_ICONS.length]}
+                      alt=""
+                      width="800"
+                      height="560"
+                    />
+                  </div>
+                  <h3 className="service-card-title">{service.title}</h3>
+                  <p className="service-card-description">{service.description}</p>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="cta-band" aria-labelledby="services-cta-heading">
