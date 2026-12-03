@@ -105,6 +105,10 @@ function Header() {
           ) : null}
 
           <li>
+            <ThemeToggle />
+          </li>
+
+          <li>
             {isAuthenticated ? (
               <button
                 className="nav-icon-button"
@@ -142,9 +146,6 @@ function Header() {
             )}
           </li>
 
-          <li>
-            <ThemeToggle />
-          </li>
         </ul>
 
         <Link className="nav-cta" to="/contact" onClick={handleCloseMenu}>

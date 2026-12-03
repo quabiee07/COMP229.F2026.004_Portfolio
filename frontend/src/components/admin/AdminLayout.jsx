@@ -82,7 +82,7 @@ function AdminLayout() {
             <span>{sectionLabel}</span>
           </div>
           <div className="admin-topbar-actions">
-            <ThemeToggle />
+            {/* <ThemeToggle /> */}
             <span className="admin-topbar-tag">Portfolio CMS</span>
           </div>
         </div>
